@@ -5,17 +5,15 @@ Process:
 1. Load and prepare data.
 2. Stratified train/test split.
 3. Train baseline (Logistic Regression).
-4. Compare candidates: LR, RF, HistGBM (HistGradientBoosting is chosen as primary).
+4. Compare candidates: LR, RF, HistGBM; the best by CV ROC-AUC is selected.
 5. Cross-validate with ROC-AUC + Recall + F1.
 6. Select best model, fit on full training set, save to disk.
 7. Save model metadata (metrics, threshold, feature names).
 
-Why HistGradientBoostingClassifier?
-- Best ROC-AUC on tabular datasets at this scale.
-- Handles missing values natively.
-- Fast training — no long HP search needed.
-- Good probability calibration.
-- No external dependencies (unlike XGBoost).
+Model selection is data-driven: whichever candidate has the best mean
+cross-validated ROC-AUC wins (on the Telco data this is LogisticRegression).
+The decision threshold is tuned on out-of-fold training predictions, never on
+the test set, so the reported test metrics stay unbiased.
 """
 import json
 import logging
@@ -27,7 +25,7 @@ from typing import Dict, Any
 
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
-from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_validate, cross_val_predict, train_test_split
 from sklearn.metrics import (
     roc_auc_score, average_precision_score, f1_score,
     recall_score, precision_score, confusion_matrix,
@@ -143,7 +141,14 @@ def train_and_save(data_path: Path = None, model_path: Path = None, metadata_pat
     }
 
     # ── 7. Optimal threshold via ROC curve (Youden's J) ───────────────────────
-    fpr, tpr, thresholds = roc_curve(y_test, y_prob)
+    # Tuned on out-of-fold predictions from the TRAINING set. Picking it on the
+    # test set would leak test labels into the model and inflate the
+    # "at optimal threshold" metrics below.
+    oof_prob = cross_val_predict(
+        build_pipeline(get_candidates()[best_name]), X_train, y_train,
+        cv=cv, method="predict_proba", n_jobs=-1,
+    )[:, 1]
+    fpr, tpr, thresholds = roc_curve(y_train, oof_prob)
     j_scores = tpr - fpr
     best_idx = int(np.argmax(j_scores))
     optimal_threshold = float(thresholds[best_idx])

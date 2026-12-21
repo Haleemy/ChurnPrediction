@@ -24,7 +24,7 @@
     "PaymentMethod"
   ],
   "target_column": "Churn",
-  "optimal_threshold": 0.4992596942684454,
+  "optimal_threshold": 0.48755841089372176,
   "train_class_distribution": {
     "0": 4139,
     "1": 1495
@@ -43,20 +43,20 @@
       "precision_mean": 0.5145029493853861
     },
     "RandomForest": {
-      "roc_auc_mean": 0.8276957154926127,
-      "roc_auc_std": 0.00987628181371441,
-      "pr_auc_mean": 0.627461357597175,
-      "f1_mean": 0.5442417790356613,
-      "recall_mean": 0.47023411371237456,
-      "precision_mean": 0.6467608796054469
+      "roc_auc_mean": 0.8282715410421515,
+      "roc_auc_std": 0.010142267983210579,
+      "pr_auc_mean": 0.6231002057316111,
+      "f1_mean": 0.6134110729435914,
+      "recall_mean": 0.6508361204013378,
+      "precision_mean": 0.5802050588619331
     },
     "HistGradientBoosting": {
-      "roc_auc_mean": 0.8358356581611541,
-      "roc_auc_std": 0.008452067363655684,
-      "pr_auc_mean": 0.6438668965442522,
-      "f1_mean": 0.6190114939291641,
-      "recall_mean": 0.7324414715719063,
-      "precision_mean": 0.5361347879028282
+      "roc_auc_mean": 0.8367805950008002,
+      "roc_auc_std": 0.008282112838132096,
+      "pr_auc_mean": 0.6476915807019034,
+      "f1_mean": 0.6263583829279452,
+      "recall_mean": 0.7391304347826086,
+      "precision_mean": 0.5435498371105517
     }
   },
   "test_metrics": {
@@ -75,11 +75,11 @@
         297
       ]
     ],
-    "optimal_threshold": 0.4992596942684454,
-    "f1_at_optimal": 0.6196891191709845,
-    "recall_at_optimal": 0.7994652406417112,
-    "precision_at_optimal": 0.505922165820643
+    "optimal_threshold": 0.48755841089372176,
+    "f1_at_optimal": 0.6182190378710338,
+    "recall_at_optimal": 0.8074866310160428,
+    "precision_at_optimal": 0.5008291873963516
   },
-  "training_data_path": "data/Customer-Churn.csv",
-  "model_path": "models/churn_pipeline.joblib"
+  "training_data_path": "/home/user/churnprediction/data/Customer-Churn.csv",
+  "model_path": "/home/user/churnprediction/models/churn_pipeline.joblib"
 }

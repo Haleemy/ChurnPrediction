@@ -92,12 +92,9 @@ def _predict_from_df(feature_df: pd.DataFrame) -> Dict:
     pipeline = load_pipeline()
     threshold = _get_threshold()
 
-    try:
-        prob = float(pipeline.predict_proba(feature_df)[:, 1][0])
-    except Exception as e:
-        logger.warning(f"Prediction failed ({e}), auto-retraining model...")
-        pipeline = load_pipeline(force_retrain=True)
-        prob = float(pipeline.predict_proba(feature_df)[:, 1][0])
+    # Inputs are validated before this point; a failure here is a real error,
+    # not a stale model, so don't retrain (that would take seconds and still fail).
+    prob = float(pipeline.predict_proba(feature_df)[:, 1][0])
 
     prediction = "Likely to churn" if prob >= threshold else "Unlikely to churn"
     risk_level = get_risk_level(prob)
@@ -167,6 +164,9 @@ def predict_customer(features: Dict[str, Any]) -> Dict[str, Any]:
     df = load_dataset()
     # Fill defaults from dataset medians/modes
     defaults = _compute_defaults(df)
+    features, error = _validate_features(features, df)
+    if error:
+        return {"error": error}
     merged = {**defaults, **features}
 
     # Validate that all required features are present
@@ -261,6 +261,10 @@ def predict_hypothetical(customer_id: str, changes: Dict[str, Any]) -> Dict[str,
     if row is None:
         return {"error": f"Customer '{customer_id}' not found", "customer_id": customer_id}
 
+    changes, error = _validate_features(changes, df)
+    if error:
+        return {"error": error, "customer_id": customer_id}
+
     # Current prediction
     current_features = {f: row[f] for f in ALL_FEATURES}
     current_df = pd.DataFrame([current_features])
@@ -281,6 +285,38 @@ def predict_hypothetical(customer_id: str, changes: Dict[str, Any]) -> Dict[str,
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
+
+def _validate_features(features: Dict[str, Any], df: pd.DataFrame):
+    """
+    Check feature overrides against the dataset before predicting.
+
+    - Unknown feature names are rejected.
+    - Numbers are coerced to float ("$90", "1,200" are accepted).
+    - Categorical values must be values the model was trained on; matching is
+      case-insensitive and the canonical spelling is returned. Without this, an
+      unseen value (e.g. "2-year contract") is silently encoded as "unknown" and
+      the model returns a confident but meaningless score.
+
+    Returns (clean_features, error_message_or_None).
+    """
+    clean: Dict[str, Any] = {}
+    for key, value in features.items():
+        if key not in ALL_FEATURES:
+            return {}, f"Unknown feature '{key}'. Valid features: {ALL_FEATURES}"
+        if key in NUMERICAL_FEATURES:
+            try:
+                clean[key] = float(str(value).replace("$", "").replace(",", "").strip())
+            except ValueError:
+                return {}, f"Feature '{key}' must be a number, got {value!r}"
+            continue
+        allowed = sorted(df[key].dropna().unique().tolist(), key=str)
+        lookup = {str(a).strip().lower(): a for a in allowed}
+        match = lookup.get(str(value).strip().lower())
+        if match is None:
+            return {}, f"Invalid value {value!r} for '{key}'. Allowed values: {[_safe_val(a) for a in allowed]}"
+        clean[key] = match
+    return clean, None
+
 
 def _compute_defaults(df: pd.DataFrame) -> Dict[str, Any]:
     """Compute sensible defaults from the training dataset."""

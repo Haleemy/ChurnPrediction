@@ -118,8 +118,8 @@ Computed from the trained model on the held-out test set (1,409 customers):
 | ROC-AUC | 0.840 |
 | PR-AUC | 0.631 |
 | F1 @ 0.5 | 0.617 |
-| Recall @ optimal threshold | 0.80 |
-| Optimal threshold (Youden's J) | 0.499 |
+| Recall @ optimal threshold | 0.81 |
+| Optimal threshold (Youden's J, tuned on out-of-fold training predictions) | 0.488 |
 
 Full metrics are saved in `models/model_metadata.json` after `python run.py train`.
 

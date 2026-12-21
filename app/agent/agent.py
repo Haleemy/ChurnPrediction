@@ -131,6 +131,7 @@ class ChurnAnalystAgent:
         attempt = 0
         while attempt <= LLM_MAX_RETRIES:
             tool_results = []
+            charts = []  # reset per attempt so a retry doesn't duplicate charts
             failed_steps = []
 
             for step in steps:
