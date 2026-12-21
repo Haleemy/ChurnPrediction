@@ -36,8 +36,8 @@ Agent (orchestrator)
 ### 1. Install
 
 ```bash
-git clone <repo>
-cd churn-analyst
+git clone https://github.com/Haleemy/ChurnPrediction.git
+cd ChurnPrediction
 pip install -r requirements.txt
 ```
 
@@ -66,6 +66,12 @@ python run.py ui
 ```
 
 Open http://localhost:8501
+
+### 5. Run the tests
+
+```bash
+pytest -q
+```
 
 ---
 
@@ -105,10 +111,17 @@ Churn is an imbalanced classification problem (~26% positive rate). Accuracy is 
 
 ### Test set metrics (held-out 20%)
 
-Computed from actual model on real data:
-- ROC-AUC: ~0.840
-- Optimal threshold: ~0.499 (Youden's J statistic)
-- Recall at optimal threshold: reported in `models/model_metadata.json`
+Computed from the trained model on the held-out test set (1,409 customers):
+
+| Metric | Value |
+|---|---|
+| ROC-AUC | 0.840 |
+| PR-AUC | 0.631 |
+| F1 @ 0.5 | 0.617 |
+| Recall @ optimal threshold | 0.80 |
+| Optimal threshold (Youden's J) | 0.499 |
+
+Full metrics are saved in `models/model_metadata.json` after `python run.py train`.
 
 ---
 
@@ -183,7 +196,7 @@ Unavailable column (handled gracefully):
 ## Project Structure
 
 ```
-churn-analyst/
+ChurnPrediction/
 ├── app/
 │   ├── config.py               # Central config (paths, secrets, constants)
 │   ├── data/
@@ -207,10 +220,11 @@ churn-analyst/
 ├── app/ui/
 │   └── streamlit_app.py        # Streamlit interface
 ├── data/
-│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
+│   └── Customer-Churn.csv
 ├── models/                     # Saved model + metadata (gitignored)
 ├── notebooks/
 │   └── churn_analysis.ipynb    # Full EDA → model → evaluation notebook
+├── tests/                      # pytest suite (data, model, tools, verifier, charts)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -294,12 +308,3 @@ docker-compose run trainer
 - **What I Learned / Taught Myself**: Designing stateful agent planning pipelines, enforcing strict separation between LLM reasoning and Python computation, computing SHAP model explanations for tabular pipelines, and building dynamic light/dark visual theme engines in Streamlit.
 - **What I'd Do Differently With More Time**: Build an automated end-to-end evaluation harness with benchmark synthetic queries, implement streaming token response rendering in the chat interface, and implement vector-backed conversation memory.
 
----
-
-## Time Spent
-
-**~9.5 hours total**:
-- **~2.5h**: Exploratory Data Analysis, data cleaning pipeline, feature engineering, and model cross-validation comparison.
-- **~3.5h**: Agent architecture design (Planner, operational tool signatures, execution loop, and grounding verifier).
-- **~2.0h**: Streamlit web application, custom CSS theme system (Light & Dark modes), and Plotly chart integrations.
-- **~0.5h**: Documentation, Colab setup, and final submission verification.
