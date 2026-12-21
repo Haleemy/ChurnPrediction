@@ -75,3 +75,20 @@ def test_predict_all_customers():
     assert "risk_score" in df.columns
     assert "risk_level" in df.columns
     assert len(df) >= 7000
+
+
+def test_hypothetical_rejects_unknown_category():
+    result = predict_hypothetical("7590-VHVEG", {"Contract": "2-year contract"})
+    assert "error" in result
+    assert "Two year" in result["error"]
+
+
+def test_hypothetical_normalizes_case_and_numbers():
+    result = predict_hypothetical("7590-VHVEG", {"Contract": "two year", "MonthlyCharges": "$90"})
+    assert "error" not in result
+    assert result["changes_applied"] == {"Contract": "Two year", "MonthlyCharges": 90.0}
+
+
+def test_predict_customer_rejects_unknown_feature():
+    result = predict_customer({"Region": "North"})
+    assert "error" in result

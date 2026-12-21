@@ -16,6 +16,7 @@ Pages (sidebar-routed):
 
 
 """
+import html
 import logging
 import sys
 import traceback
@@ -660,7 +661,7 @@ def page_chat():
 
     for msg_idx, msg in enumerate(st.session_state.messages):
         if msg["role"] == "user":
-            st.markdown(f'<div class="msg-row user"><div class="bubble-user">{msg["content"]}</div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="msg-row user"><div class="bubble-user">{html.escape(msg["content"])}</div></div>', unsafe_allow_html=True)
         else:
             st.markdown(
                 f'<div class="msg-row"><div class="bubble-agent"><span class="agent-tag">agent</span>{msg["content"]}</div></div>',
